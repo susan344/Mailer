@@ -22,12 +22,13 @@ Content-Type: application/json
 Body:
 
 ```json
-{ "to": "adesiyantope2014@gmail.com", "subject": "Hello", "html": "<p>Hi</p>", "fromName": "PDF Download for Store" }
+{ "to": "adesiyantope2014@gmail.com", "appName": "PDF Download for Store", "subject": "App installed", "html": "<p>Hi</p>" }
 ```
 
 - `to` is optional and defaults to the first address in `ALLOWED_RECIPIENTS`. Other addresses are rejected, so the endpoint can't be used to send mail to anyone else.
 - Send `html`, `text`, or both.
-- `fromName` is optional, so each app can use its own sender name. It defaults to `MAIL_FROM_NAME`.
+- `appName` is optional. When set, the subject is sent as `[appName] subject` (the example above arrives as `[PDF Download for Store] App installed`), and `appName` is also the sender name unless `fromName` is given.
+- `fromName` is optional, so each app can use its own sender name. It defaults to `appName`, then `MAIL_FROM_NAME`.
 - The endpoint has no API key. The `ALLOWED_RECIPIENTS` list is what keeps it from being used to send mail anywhere else, so keep that list short.
 - Responses: `200 {ok:true, messageId}`, `400` bad input or invalid JSON, `405` not POST, `413` body too large, `502` SMTP error (the message says why).
 

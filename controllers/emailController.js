@@ -3,6 +3,7 @@ import { getAllowedRecipients, sendMail } from '../lib/mailer.js';
 const MAX_SUBJECT_LENGTH = 300;
 const MAX_HTML_LENGTH = 200_000;
 const MAX_FROM_NAME_LENGTH = 100;
+const MAX_APP_NAME_LENGTH = 100;
 
 const getText = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -10,13 +11,18 @@ export const sendEmail = async (req, res) => {
   const body = typeof req.body === 'string' ? safeParse(req.body) : req.body ?? {};
   const allowed = getAllowedRecipients();
   const to = getText(body.to).toLowerCase() || allowed[0];
-  const subject = getText(body.subject);
+  const appName = getText(body.appName).replace(/[\r\n"<>[\]]/g, '');
+  const rawSubject = getText(body.subject);
+  const subject = appName && rawSubject ? `[${appName}] ${rawSubject}` : rawSubject;
   const html = typeof body.html === 'string' ? body.html : '';
   const text = getText(body.text);
-  const fromName = getText(body.fromName).replace(/[\r\n"<>]/g, '');
+  const fromName = getText(body.fromName).replace(/[\r\n"<>]/g, '') || appName;
 
   if (!to || !allowed.includes(to)) {
     return res.status(400).json({ ok: false, error: 'Recipient is not allowed' });
+  }
+  if (appName.length > MAX_APP_NAME_LENGTH) {
+    return res.status(400).json({ ok: false, error: 'Invalid appName' });
   }
   if (!subject || subject.length > MAX_SUBJECT_LENGTH) {
     return res.status(400).json({ ok: false, error: 'Invalid subject' });
