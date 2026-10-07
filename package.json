@@ -1,0 +1,20 @@
+{
+  "name": "pdfstore-mailer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gmail SMTP email endpoint (Express) for PDF Download for Store, deployed on Vercel",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch --env-file=.env index.js",
+    "test:send": "node --env-file=.env scripts/test-send.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "nodemailer": "^7.0.0"
+  },
+  "main": "index.js"
+}
